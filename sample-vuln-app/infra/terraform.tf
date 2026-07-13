@@ -25,6 +25,13 @@ resource "aws_s3_bucket" "data" {
   # CKV_AWS_18: Access logging disabled
 }
 
+resource "aws_s3_bucket_logging" "data" {
+  bucket = aws_s3_bucket.data.id
+
+  target_bucket = aws_s3_bucket.data.id
+  target_prefix = "log/"
+}
+
 # CKV_AWS_57: S3 bucket ACL allows public read
 resource "aws_s3_bucket_acl" "data" {
   bucket = aws_s3_bucket.data.id
