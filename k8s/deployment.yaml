@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: demo-app
+  template:
+    metadata:
+      labels:
+        app: demo-app
+    spec:
+      # CKV_K8S_30: hostPID enabled
+      hostPID: true
+      # CKV_K8S_19: hostNetwork enabled
+      hostNetwork: true
+      containers:
+      - name: demo-app
+        image: demo-app:latest
+        securityContext:
+          # CKV_K8S_16: privileged container
+          privileged: true
+          # CKV_K8S_30: allowPrivilegeEscalation not set to false
+          allowPrivilegeEscalation: true
+          # CKV_K8S_6: running as root
+          runAsUser: 0
+        env:
+        # CKV_K8S_35: Sensitive value hardcoded in env
+        - name: DB_PASSWORD
+          value: "admin123"
+        - name: SECRET_KEY
+          value: "hardcoded-secret-key"
+        # No resource limits set — CKV_K8S_11, CKV_K8S_12
+        ports:
+        - containerPort: 8080
+        - containerPort: 22
+        # CKV_K8S_8: No liveness probe
+        # CKV_K8S_9: No readiness probe
+        volumeMounts:
+        - name: host-root
+          mountPath: /host
+      volumes:
+      # CKV_K8S_28: Mounting host path
+      - name: host-root
+        hostPath:
+          path: /

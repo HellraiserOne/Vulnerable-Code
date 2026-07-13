@@ -1,0 +1,112 @@
+# IaC Demo — intentionally misconfigured Kubernetes manifest.
+# DO NOT deploy this in production.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-vuln-app
+  namespace: default
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sample-vuln-app
+  template:
+    metadata:
+      labels:
+        app: sample-vuln-app
+    spec:
+      # CKV_K8S_19: hostNetwork gives pod access to node's network stack
+      hostNetwork: true
+      # CKV_K8S_30: hostPID lets container see all host processes
+      hostPID: true
+      # CKV_K8S_31: hostIPC lets container read host IPC resources
+      hostIPC: true
+
+      # CKV_K8S_36: automountServiceAccountToken should be false if not needed
+      automountServiceAccountToken: true
+
+      containers:
+        - name: app
+          # CKV_K8S_14: No image tag digest — mutable latest tag
+          image: sample-vuln-app:latest
+
+          securityContext:
+            # CKV_K8S_16: privileged gives full root on the node
+            privileged: true
+            # CKV_K8S_20: allowPrivilegeEscalation not disabled
+            allowPrivilegeEscalation: true
+            # CKV_K8S_6: running as root user
+            runAsUser: 0
+            runAsGroup: 0
+            # CKV_K8S_28: readOnlyRootFilesystem not enforced
+            readOnlyRootFilesystem: false
+            # CKV_K8S_30: capabilities not dropped
+            capabilities:
+              add:
+                - SYS_ADMIN
+                - NET_ADMIN
+                - ALL
+
+          env:
+            # CKV_K8S_35: Secrets in plain env vars instead of a Secret object
+            - name: DB_PASSWORD
+              value: "admin123"
+            - name: SECRET_KEY
+              value: "hardcoded-secret-key"
+            - name: AWS_ACCESS_KEY_ID
+              value: "AKIAIOSFODNN7EXAMPLE"
+            - name: AWS_SECRET_ACCESS_KEY
+              value: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+
+          ports:
+            - containerPort: 8080
+            # SSH inside an app container is a red flag
+            - containerPort: 22
+
+          # CKV_K8S_11 / CKV_K8S_12: No resource requests or limits
+          # resources: {}  ← intentionally omitted
+
+          # CKV_K8S_8: No liveness probe
+          # CKV_K8S_9: No readiness probe
+
+          volumeMounts:
+            # CKV_K8S_28: Mounting host root filesystem into the container
+            - name: host-root
+              mountPath: /host
+            - name: docker-sock
+              mountPath: /var/run/docker.sock
+
+      volumes:
+        # CKV_K8S_28: hostPath mounts give access to node filesystem
+        - name: host-root
+          hostPath:
+            path: /
+        # Mounting Docker socket allows container escape
+        - name: docker-sock
+          hostPath:
+            path: /var/run/docker.sock
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sample-vuln-app
+spec:
+  # CKV_K8S_26: NodePort exposes service on every cluster node's IP
+  type: NodePort
+  selector:
+    app: sample-vuln-app
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30080
+
+---
+# CKV_K8S_32: No PodSecurityPolicy / PodSecurityAdmission configured
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sample-vuln-app-sa
+  namespace: default
+# No annotation to disable token automounting

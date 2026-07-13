@@ -1,0 +1,41 @@
+# SCA Demo — intentionally pinned to old, CVE-heavy versions.
+# DO NOT use these versions in production.
+
+# Web frameworks
+Flask==0.12.2              # CVE-2018-1000656 (DoS), CVE-2019-1010083
+Django==2.2.0              # CVE-2019-14232, CVE-2019-14233, CVE-2019-12781
+Werkzeug==0.14.1           # CVE-2019-14806 (debug pin bypass)
+Jinja2==2.10.0             # CVE-2019-10906 (sandbox escape)
+
+# HTTP / networking
+requests==2.18.0           # CVE-2018-18074 (credential leak on redirect)
+urllib3==1.24.1            # CVE-2019-11324 (cert validation), CVE-2021-33503
+certifi==2019.3.9          # Expired/revoked root CAs included
+
+# Crypto / auth
+cryptography==2.6.1        # CVE-2020-25659, CVE-2020-36242
+PyJWT==1.7.1               # CVE-2022-29217 (alg confusion)
+paramiko==2.4.1            # CVE-2018-7750 (auth bypass)
+
+# Serialisation / parsing
+PyYAML==3.13               # CVE-2017-18342 (arbitrary code exec via yaml.load)
+lxml==3.5.0                # CVE-2018-19787, CVE-2021-28957 (XSS via HTML cleaner)
+Pillow==5.4.1              # CVE-2019-19911, CVE-2020-5313, CVE-2021-25287
+
+# Data / ORM
+SQLAlchemy==1.2.0          # CVE-2019-7164 (SQL injection via order_by)
+psycopg2==2.7.0            # Multiple historical bugs
+
+# Utilities
+setuptools==39.0.1         # CVE-2022-40897 (ReDoS)
+pip==9.0.1                 # CVE-2018-20225 (dependency confusion)
+celery==3.1.26             # CVE-2021-23727 (task hijacking)
+redis==2.10.6              # No TLS support in this version
+
+# XML / SOAP
+defusedxml==0.5.0          # Older version; use latest
+pyOpenSSL==17.5.0          # CVE-2018-1000807, CVE-2018-1000808
+
+# Dev / test tools accidentally left in production
+bandit==1.5.0
+debug-toolbar==1.9.1
