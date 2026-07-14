@@ -32,8 +32,8 @@ def search_users(name):
 
 
 def run_report(report_name):
-    # CWE-78: OS Command Injection — user-controlled input passed to shell
-    output = subprocess.check_output(f"generate_report.sh {report_name}", shell=True)
+    # CWE-78: OS Command Injection — use subprocess with list instead of shell
+    output = subprocess.check_output(["generate_report.sh", report_name])
     return output
 
 
