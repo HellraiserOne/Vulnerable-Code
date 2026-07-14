@@ -180,5 +180,5 @@ def open_redirect():
 
 
 if __name__ == "__main__":
-    # debug=True in production exposes the Werkzeug debugger
-    app.run(host="0.0.0.0", port=8080, debug=True)
+    # debug=False in production prevents exposing the Werkzeug debugger
+    app.run(host="0.0.0.0", port=8080, debug=False)
