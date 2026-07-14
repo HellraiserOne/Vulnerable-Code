@@ -50,7 +50,7 @@ def load_config(config_path):
 
 def hash_password(password):
     # CWE-327: Use of a broken/weak cryptographic algorithm (MD5)
-    return hashlib.md5(password.encode()).hexdigest()
+    return hashlib.sha256(password.encode()).hexdigest()
 
 
 def authenticate(username, password):

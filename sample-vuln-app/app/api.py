@@ -81,7 +81,7 @@ def download_file():
 # ── CWE-327: Weak / Broken Cryptography ─────────────────────────────────────
 def hash_password(password: str) -> str:
     # MD5 is cryptographically broken
-    return hashlib.md5(password.encode()).hexdigest()
+    return hashlib.md5(password.encode(), usedforsecurity=False).hexdigest()
 
 
 def hash_password_sha1(password: str) -> str:
