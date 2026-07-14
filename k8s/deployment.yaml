@@ -12,37 +12,56 @@ spec:
       labels:
         app: demo-app
     spec:
-      # CKV_K8S_30: hostPID enabled
-      hostPID: true
-      # CKV_K8S_19: hostNetwork enabled
-      hostNetwork: true
+      hostPID: false
+      hostNetwork: false
       containers:
       - name: demo-app
         image: demo-app:latest
         securityContext:
-          # CKV_K8S_16: privileged container
-          privileged: true
-          # CKV_K8S_30: allowPrivilegeEscalation not set to false
-          allowPrivilegeEscalation: true
-          # CKV_K8S_6: running as root
-          runAsUser: 0
+          privileged: false
+          allowPrivilegeEscalation: false
+          runAsUser: 1000
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
         env:
-        # CKV_K8S_35: Sensitive value hardcoded in env
         - name: DB_PASSWORD
-          value: "admin123"
+          valueFrom:
+            secretKeyRef:
+              name: demo-app-secrets
+              key: db-password
         - name: SECRET_KEY
-          value: "hardcoded-secret-key"
-        # No resource limits set — CKV_K8S_11, CKV_K8S_12
+          valueFrom:
+            secretKeyRef:
+              name: demo-app-secrets
+              key: secret-key
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
         ports:
         - containerPort: 8080
         - containerPort: 22
-        # CKV_K8S_8: No liveness probe
-        # CKV_K8S_9: No readiness probe
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
         volumeMounts:
-        - name: host-root
-          mountPath: /host
+        - name: tmp
+          mountPath: /tmp
       volumes:
-      # CKV_K8S_28: Mounting host path
-      - name: host-root
-        hostPath:
-          path: /
+      - name: tmp
+        emptyDir: {}
