@@ -33,7 +33,7 @@ def search_users(name):
 
 def run_report(report_name):
     # CWE-78: OS Command Injection — user-controlled input passed to shell
-    output = subprocess.check_output(["generate_report.sh", report_name])
+    output = subprocess.check_output(["generate_report.sh", report_name], shell=False)
     return output
 
 
