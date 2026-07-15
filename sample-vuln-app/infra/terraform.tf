@@ -79,7 +79,8 @@ resource "aws_instance" "web" {
 
   # CKV_AWS_135: EBS volume encrypted
   root_block_device {
-    encrypted = true
+    encrypted           = true
+    delete_on_termination = true
   }
 
   # CKV_AWS_88: Public IP not associated
