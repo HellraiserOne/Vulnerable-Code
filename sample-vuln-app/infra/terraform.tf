@@ -77,9 +77,12 @@ resource "aws_instance" "web" {
     http_put_response_hop_limit = 1
   }
 
+  # CKV_AWS_135: EBS optimized enabled
+  ebs_optimized = true
+
   # CKV_AWS_135: EBS volume encrypted
   root_block_device {
-    encrypted           = true
+    encrypted             = true
     delete_on_termination = true
   }
 
