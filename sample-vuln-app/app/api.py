@@ -49,9 +49,9 @@ def search_users():
 @app.route("/report")
 def run_report():
     report_name = request.args.get("name", "default")
-    # shell=True + user input = command injection
+    # Use a list for subprocess with shell=False (default)
     output = subprocess.check_output(
-        f"generate_report.sh {report_name}", shell=True
+        ["generate_report.sh", report_name]
     )
     return output
 
