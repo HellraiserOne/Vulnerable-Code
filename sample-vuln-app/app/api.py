@@ -49,9 +49,9 @@ def search_users():
 @app.route("/report")
 def run_report():
     report_name = request.args.get("name", "default")
-    # shell=True + user input = command injection
+    # Use list form without shell=True to prevent command injection
     output = subprocess.check_output(
-        f"generate_report.sh {report_name}", shell=True
+        ["./generate_report.sh", report_name]
     )
     return output
 
@@ -59,7 +59,7 @@ def run_report():
 @app.route("/ping")
 def ping_host():
     host = request.args.get("host")
-    result = os.popen(f"ping -c 1 {host}").read()
+    result = subprocess.check_output(["ping", "-c", "1", host]).decode()
     return result
 
 
