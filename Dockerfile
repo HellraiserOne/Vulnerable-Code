@@ -22,4 +22,7 @@ ADD app/ /app/
 EXPOSE 8080
 EXPOSE 22
 
+RUN useradd -m appuser
+USER appuser
+
 CMD ["python", "app/main.py"]
