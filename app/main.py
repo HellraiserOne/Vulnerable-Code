@@ -45,7 +45,7 @@ def run_command(cmd):
 def load_config(config_path):
     # CWE-502: Unsafe deserialization — yaml.load without Loader
     with open(config_path) as f:
-        return yaml.load(f)
+        return yaml.safe_load(f)
 
 
 def hash_password(password):
