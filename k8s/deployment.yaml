@@ -26,17 +26,6 @@ spec:
           capabilities:
             drop:
             - ALL
-        env:
-        - name: DB_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: demo-app-secrets
-              key: db-password
-        - name: SECRET_KEY
-          valueFrom:
-            secretKeyRef:
-              name: demo-app-secrets
-              key: secret-key
         resources:
           requests:
             memory: "128Mi"
@@ -62,6 +51,17 @@ spec:
         volumeMounts:
         - name: tmp
           mountPath: /tmp
+        - name: app-secrets
+          mountPath: /etc/secrets
+          readOnly: true
       volumes:
       - name: tmp
         emptyDir: {}
+      - name: app-secrets
+        secret:
+          secretName: demo-app-secrets
+          items:
+          - key: db-password
+            path: db-password
+          - key: secret-key
+            path: secret-key
