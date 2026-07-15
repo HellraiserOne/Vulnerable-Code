@@ -6,7 +6,6 @@ import os
 import sqlite3
 import subprocess
 import hashlib
-import pickle
 import re
 import requests
 import xml.etree.ElementTree as ET
@@ -105,9 +104,8 @@ def generate_otp() -> str:
 @app.route("/load", methods=["POST"])
 def load_object():
     data = request.get_data()
-    # pickle.loads on untrusted data allows arbitrary code execution
-    obj = pickle.loads(data)
-    return jsonify({"loaded": str(obj)})
+    # Deserialization of untrusted data is not supported
+    return jsonify({"error": "Deserialization not allowed"})
 
 
 # ── CWE-611: XML External Entity (XXE) ──────────────────────────────────────
