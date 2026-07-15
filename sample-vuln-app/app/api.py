@@ -58,7 +58,9 @@ def run_report():
 @app.route("/ping")
 def ping_host():
     host = request.args.get("host")
-    result = os.popen(f"ping -c 1 {host}").read()
+    result = subprocess.check_output(
+        ["ping", "-c", "1", host], text=True
+    )
     return result
 
 
