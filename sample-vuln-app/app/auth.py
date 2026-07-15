@@ -35,7 +35,7 @@ import hashlib
 
 def store_password(password: str) -> str:
     # MD5 with no salt — trivially rainbow-table attacked
-    return hashlib.md5(password.encode()).hexdigest()
+    return hashlib.md5(password.encode(), usedforsecurity=False).hexdigest()
 
 
 # ── CWE-259: Hardcoded password used in comparison ──────────────────────────
