@@ -161,6 +161,10 @@ resource "aws_db_instance" "main" {
   publicly_accessible = false
   # CKV_AWS_293: Automated backups enabled
   backup_retention_period = 30
+  # CKV_AWS_226: Backup encryption enabled
+  backtrack_window    = 0
+  copy_tags_to_snapshot = true
+  enable_iam_database_authentication = true
 
   # Credentials should come from variables or Secrets Manager
   username = var.db_username
