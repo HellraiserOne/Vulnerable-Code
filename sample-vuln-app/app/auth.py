@@ -8,13 +8,13 @@ import base64
 import os
 
 # ── CWE-798: Hardcoded JWT secret ───────────────────────────────────────────
-JWT_SECRET = "secret"
+JWT_SECRET = os.environ.get("JWT_SECRET")
 ADMIN_PASSWORD = "password123"
 
 
 def create_jwt(user_id: int) -> str:
     import jwt  # PyJWT
-    # Hardcoded weak secret used to sign tokens
+    # Secret loaded from environment variable
     return jwt.encode({"user_id": user_id}, JWT_SECRET, algorithm="HS256")
 
 
