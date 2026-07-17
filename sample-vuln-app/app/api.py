@@ -9,7 +9,7 @@ import hashlib
 import re
 import requests
 import xml.etree.ElementTree as ET
-from flask import Flask, request, jsonify, render_template_string
+from flask import Flask, request, jsonify, render_template_string, render_template
 
 app = Flask(__name__)
 
@@ -129,11 +129,18 @@ def fetch_url():
 
 
 # ── CWE-79: Cross-Site Scripting (XSS) ──────────────────────────────────────
+# Static template string — user data passed only as a template variable,
+# never interpolated into the template source itself.  This prevents both
+# XSS and Server-Side Template Injection (SSTI).
+_HELLO_TEMPLATE = "<h1>Hello, {{ name }}!</h1>"
+
 @app.route("/hello")
 def hello():
     name = request.args.get("name", "world")
-    # User input rendered directly into HTML without escaping
-    return render_template_string(f"<h1>Hello, {name}!</h1>")
+    # Pass user input as a variable, not as part of the template string,
+    # so Jinja2 auto-escaping handles encoding and the template itself
+    # cannot be influenced by the user-supplied value.
+    return render_template_string(_HELLO_TEMPLATE, name=name)
 
 
 # ── CWE-209: Sensitive Information Exposure ──────────────────────────────────
