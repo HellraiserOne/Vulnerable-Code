@@ -38,5 +38,8 @@ EXPOSE 8080
 EXPOSE 22
 EXPOSE 3306
 
-# No USER instruction — runs as root
+# Create a non-root user and switch to it
+RUN useradd --create-home --shell /bin/bash appuser
+USER appuser
+
 CMD ["python", "app/api.py"]
