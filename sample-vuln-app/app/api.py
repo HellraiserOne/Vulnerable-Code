@@ -8,7 +8,7 @@ import subprocess
 import hashlib
 import re
 import requests
-import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as ET
 from flask import Flask, request, jsonify, render_template_string
 
 app = Flask(__name__)
@@ -114,7 +114,7 @@ def load_object():
 @app.route("/xml", methods=["POST"])
 def parse_xml():
     xml_data = request.get_data()
-    # Default ET parser resolves external entities
+    # defusedxml blocks entity expansion, external DTD fetching, and related XML attacks
     tree = ET.fromstring(xml_data)
     return jsonify({"tag": tree.tag})
 
