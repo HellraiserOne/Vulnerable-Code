@@ -8,8 +8,12 @@ import base64
 import os
 
 # ── CWE-798: Hardcoded JWT secret ───────────────────────────────────────────
-JWT_SECRET = "secret"
-ADMIN_PASSWORD = "password123"
+JWT_SECRET = os.getenv("JWT_SECRET", "")
+if not JWT_SECRET:
+    raise ValueError("JWT_SECRET environment variable must be set")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+if not ADMIN_PASSWORD:
+    raise ValueError("ADMIN_PASSWORD environment variable must be set")
 
 
 def create_jwt(user_id: int) -> str:
