@@ -63,8 +63,8 @@ def fetch_user_avatar(avatar_url: str) -> bytes:
 # ── CWE-611: XXE via lxml ────────────────────────────────────────────────────
 def parse_saml_response(xml_data: str):
     from lxml import etree
-    # resolve_entities=True enables XXE
-    parser = etree.XMLParser(resolve_entities=True, no_network=False)
+    # resolve_entities=False disables XXE
+    parser = etree.XMLParser(resolve_entities=False, no_network=False)
     return etree.fromstring(xml_data.encode(), parser)
 
 
