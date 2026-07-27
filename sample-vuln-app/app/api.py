@@ -14,11 +14,11 @@ from flask import Flask, request, jsonify, render_template_string
 app = Flask(__name__)
 
 # ── CWE-798: Hardcoded credentials ──────────────────────────────────────────
-DB_PASSWORD      = "admin123"
-SECRET_API_KEY   = "sk-prod-9f8e7d6c5b4a3210fghij"
-AWS_ACCESS_KEY   = "AKIAIOSFODNN7EXAMPLE"
-AWS_SECRET_KEY   = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
-JWT_SECRET       = "supersecret"
+DB_PASSWORD      = os.environ.get("DB_PASSWORD", "")
+SECRET_API_KEY   = os.environ.get("SECRET_API_KEY", "")
+AWS_ACCESS_KEY   = os.environ.get("AWS_ACCESS_KEY_ID", "")
+AWS_SECRET_KEY   = os.environ.get("AWS_SECRET_ACCESS_KEY", "")
+JWT_SECRET       = os.environ.get("JWT_SECRET", "")
 
 DB_PATH = "/tmp/users.db"
 conn = sqlite3.connect(DB_PATH, check_same_thread=False)
@@ -28,10 +28,10 @@ conn = sqlite3.connect(DB_PATH, check_same_thread=False)
 @app.route("/user")
 def get_user():
     user_id = request.args.get("id")
-    # Raw f-string injected directly into query
+    # Use parameterized queries to prevent SQL injection
     cursor = conn.cursor()
-    query = f"SELECT * FROM users WHERE id = {user_id}"
-    cursor.execute(query)
+    query = "SELECT * FROM users WHERE id = ?"
+    cursor.execute(query, (user_id,))
     return jsonify(cursor.fetchone())
 
 
@@ -39,8 +39,8 @@ def get_user():
 def search_users():
     name = request.args.get("name", "")
     cursor = conn.cursor()
-    # String concatenation — classic SQL injection
-    cursor.execute("SELECT * FROM users WHERE name = '" + name + "'")
+    # Use parameterized queries to prevent SQL injection
+    cursor.execute("SELECT * FROM users WHERE name = ?", (name,))
     return jsonify(cursor.fetchall())
 
 
@@ -81,25 +81,27 @@ def download_file():
 
 # ── CWE-327: Weak / Broken Cryptography ─────────────────────────────────────
 def hash_password(password: str) -> str:
-    # MD5 is cryptographically broken
-    return hashlib.md5(password.encode(), usedforsecurity=False).hexdigest()
+    # Use bcrypt or argon2 for password hashing instead of MD5
+    import bcrypt
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
 def hash_password_sha1(password: str) -> str:
-    # SHA-1 is also considered weak for passwords
-    return hashlib.sha1(password.encode(), usedforsecurity=False).hexdigest()
+    # Use bcrypt or argon2 for password hashing instead of SHA-1
+    import bcrypt
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
 # ── CWE-330: Weak Random (not cryptographically secure) ─────────────────────
-import random
+import secrets
 import string
 
 def generate_session_token() -> str:
-    # random.choices is not cryptographically secure
-    return "".join(random.choices(string.ascii_letters + string.digits, k=32))
+    # Use secrets module for cryptographically secure random generation
+    return secrets.token_urlsafe(32)
 
 def generate_otp() -> str:
-    return str(random.randint(100000, 999999))
+    return str(secrets.randbelow(900000) + 100000)
 
 
 # ── CWE-502: Unsafe Deserialization ─────────────────────────────────────────
