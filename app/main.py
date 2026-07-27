@@ -39,7 +39,7 @@ def run_report(report_name):
 
 def run_command(cmd):
     # CWE-78: Command injection via os.system
-    os.system(cmd)
+    subprocess.run(cmd, shell=False)
 
 
 def load_config(config_path):
