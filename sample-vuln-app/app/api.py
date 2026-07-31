@@ -139,8 +139,8 @@ def hello():
 # ── CWE-209: Sensitive Information Exposure ──────────────────────────────────
 @app.route("/debug")
 def debug_info():
-    # Dumps all environment variables — leaks secrets in prod
-    return jsonify(dict(os.environ))
+    # Do not expose environment variables — return empty response instead
+    return jsonify({"status": "debug endpoint disabled"})
 
 
 @app.route("/error-test")
