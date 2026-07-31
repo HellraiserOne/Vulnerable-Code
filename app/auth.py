@@ -2,14 +2,24 @@
 import random
 import string
 import requests
+from urllib.parse import urlparse
 
 # CWE-330: Weak random token generation
 def generate_token():
     return ''.join(random.choices(string.ascii_letters, k=16))
 
 
-# CWE-918: SSRF — user-controlled URL fetched server-side
+# CWE-918: SSRF — user-controlled URL fetched server-side (fixed with allowlist validation)
+ALLOWED_SCHEMES = {"https"}
+ALLOWED_HOSTS = {"example.com", "cdn.example.com", "avatars.example.com"}
+
 def fetch_user_avatar(avatar_url):
+    parsed = urlparse(avatar_url)
+    if parsed.scheme not in ALLOWED_SCHEMES:
+        raise ValueError(f"URL scheme '{parsed.scheme}' is not permitted.")
+    hostname = parsed.hostname
+    if hostname is None or hostname not in ALLOWED_HOSTS:
+        raise ValueError(f"URL host '{hostname}' is not in the list of permitted hosts.")
     response = requests.get(avatar_url, timeout=5)
     return response.content
 

@@ -6,6 +6,7 @@ import random
 import string
 import base64
 import os
+from urllib.parse import urlparse
 
 # ── CWE-798: Hardcoded JWT secret ───────────────────────────────────────────
 JWT_SECRET = "secret"
@@ -53,10 +54,51 @@ def save_credentials(username: str, password: str):
 
 
 # ── CWE-918: SSRF via avatar fetch ──────────────────────────────────────────
+
+# Allowlist of permitted schemes and hosts for avatar URLs
+_AVATAR_ALLOWED_SCHEMES = {"https"}
+_AVATAR_ALLOWED_HOSTS = {
+    "avatars.example.com",
+    "cdn.example.com",
+    "static.example.com",
+}
+
+
+def _validate_avatar_url(url: str) -> str:
+    """
+    Validate that the avatar URL belongs to an allowed scheme and host.
+    Raises ValueError if the URL is not permitted.
+    Returns the validated URL on success.
+    """
+    try:
+        parsed = urlparse(url)
+    except Exception:
+        raise ValueError(f"Invalid avatar URL: {url!r}")
+
+    if parsed.scheme not in _AVATAR_ALLOWED_SCHEMES:
+        raise ValueError(
+            f"Avatar URL scheme {parsed.scheme!r} is not permitted. "
+            f"Allowed schemes: {_AVATAR_ALLOWED_SCHEMES}"
+        )
+
+    # urlparse sets netloc to "host:port" when a port is present;
+    # extract just the hostname for comparison.
+    hostname = parsed.hostname
+    if hostname not in _AVATAR_ALLOWED_HOSTS:
+        raise ValueError(
+            f"Avatar URL host {hostname!r} is not permitted. "
+            f"Allowed hosts: {_AVATAR_ALLOWED_HOSTS}"
+        )
+
+    return url
+
+
 def fetch_user_avatar(avatar_url: str) -> bytes:
     import requests
-    # Attacker controls the URL — can reach internal metadata endpoints
-    response = requests.get(avatar_url, timeout=5)
+    # Validate the URL against the allowlist before making the outbound request
+    # to prevent SSRF attacks targeting internal/metadata endpoints.
+    validated_url = _validate_avatar_url(avatar_url)
+    response = requests.get(validated_url, timeout=5)
     return response.content
 
 
