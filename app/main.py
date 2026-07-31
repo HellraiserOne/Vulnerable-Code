@@ -68,5 +68,7 @@ def read_file(filename):
 
 
 def get_env_debug():
-    # CWE-209: Information exposure — returning full env to response
-    return dict(os.environ)
+    # CWE-209: Information exposure — environment variables must never be
+    # returned to callers because they can contain secrets, API keys, and
+    # database credentials.  Return only a safe, static placeholder instead.
+    return {}
