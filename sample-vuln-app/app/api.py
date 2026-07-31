@@ -68,7 +68,8 @@ def ping_host():
 @app.route("/file")
 def read_file():
     filename = request.args.get("name")
-    # No sanitisation — attacker can pass ../../etc/passwd
+    # Sanitise filename to prevent path traversal
+    filename = os.path.basename(filename)
     with open(f"/var/data/{filename}", "r") as f:
         return f.read()
 
@@ -76,7 +77,13 @@ def read_file():
 @app.route("/download")
 def download_file():
     path = request.args.get("path")
-    return open(path).read()
+    # Sanitise path to prevent path traversal
+    path = os.path.basename(path)
+    base_dir = "/var/data"
+    full_path = os.path.abspath(os.path.join(base_dir, path))
+    if not full_path.startswith(base_dir):
+        return jsonify({"error": "Invalid path"}), 403
+    return open(full_path).read()
 
 
 # ── CWE-327: Weak / Broken Cryptography ─────────────────────────────────────
