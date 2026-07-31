@@ -132,8 +132,9 @@ def fetch_url():
 @app.route("/hello")
 def hello():
     name = request.args.get("name", "world")
-    # User input rendered directly into HTML without escaping
-    return render_template_string(f"<h1>Hello, {name}!</h1>")
+    # User input is passed as a template variable only — the template string
+    # itself is a static literal, so neither XSS nor SSTI is possible here.
+    return render_template_string("<h1>Hello, {{ name }}!</h1>", name=name)
 
 
 # ── CWE-209: Sensitive Information Exposure ──────────────────────────────────
