@@ -21,8 +21,8 @@ def create_jwt(user_id: int) -> str:
 
 def verify_jwt(token: str) -> dict:
     import jwt
-    # algorithm=None allows alg:none attack (unsigned tokens accepted)
-    return jwt.decode(token, JWT_SECRET, algorithms=["none", "HS256"])
+    # "none" removed from algorithms list to prevent alg:none attack
+    return jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
 
 
 # ── CWE-330: Weak token generation ──────────────────────────────────────────
