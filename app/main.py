@@ -38,8 +38,8 @@ def run_report(report_name):
 
 
 def run_command(cmd):
-    # CWE-78: Command injection via os.system
-    os.system(cmd)
+    # CWE-78: Command injection via os.system — fixed by using subprocess with shell=False
+    subprocess.run(cmd.split(), shell=False)
 
 
 def load_config(config_path):
