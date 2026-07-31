@@ -27,7 +27,7 @@ def fetch_user_avatar(avatar_url):
 # CWE-611: XML External Entity — lxml with resolve_entities=True
 def parse_xml(xml_data):
     from lxml import etree
-    parser = etree.XMLParser(resolve_entities=True)
+    parser = etree.XMLParser(resolve_entities=False)
     return etree.fromstring(xml_data.encode(), parser)
 
 
