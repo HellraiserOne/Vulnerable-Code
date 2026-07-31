@@ -16,8 +16,8 @@ app = Flask(__name__)
 # ── CWE-798: Hardcoded credentials ──────────────────────────────────────────
 DB_PASSWORD      = "admin123"
 SECRET_API_KEY   = "sk-prod-9f8e7d6c5b4a3210fghij"
-AWS_ACCESS_KEY   = "AKIAIOSFODNN7EXAMPLE"
-AWS_SECRET_KEY   = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+AWS_ACCESS_KEY   = os.environ.get("AWS_ACCESS_KEY_ID")
+AWS_SECRET_KEY   = os.environ.get("AWS_SECRET_ACCESS_KEY")
 JWT_SECRET       = "supersecret"
 
 DB_PATH = "/tmp/users.db"
