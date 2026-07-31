@@ -1,4 +1,5 @@
 """Auth module — intentionally vulnerable for demo scanning."""
+import os
 import random
 import string
 import requests
@@ -31,8 +32,8 @@ def parse_xml(xml_data):
     return etree.fromstring(xml_data.encode(), parser)
 
 
-# Hardcoded JWT secret
-JWT_SECRET = "secret"
+# JWT secret from environment variable
+JWT_SECRET = os.getenv("JWT_SECRET", "")
 
 def create_jwt(user_id):
     import jwt
