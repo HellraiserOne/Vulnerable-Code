@@ -9,7 +9,7 @@ import hashlib
 import re
 import requests
 import defusedxml.ElementTree as ET
-from flask import Flask, request, jsonify, render_template_string
+from flask import Flask, request, jsonify, render_template
 
 app = Flask(__name__)
 
@@ -132,8 +132,8 @@ def fetch_url():
 @app.route("/hello")
 def hello():
     name = request.args.get("name", "world")
-    # User input rendered directly into HTML without escaping
-    return render_template_string(f"<h1>Hello, {name}!</h1>")
+    # Use render_template with a static template file and pass user data as variables
+    return render_template("hello.html", name=name)
 
 
 # ── CWE-209: Sensitive Information Exposure ──────────────────────────────────
