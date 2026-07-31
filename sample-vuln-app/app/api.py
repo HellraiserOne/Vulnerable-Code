@@ -28,10 +28,10 @@ conn = sqlite3.connect(DB_PATH, check_same_thread=False)
 @app.route("/user")
 def get_user():
     user_id = request.args.get("id")
-    # Raw f-string injected directly into query
+    # Parameterized query prevents SQL injection
     cursor = conn.cursor()
-    query = f"SELECT * FROM users WHERE id = {user_id}"
-    cursor.execute(query)
+    query = "SELECT * FROM users WHERE id = ?"
+    cursor.execute(query, (user_id,))
     return jsonify(cursor.fetchone())
 
 
@@ -39,8 +39,8 @@ def get_user():
 def search_users():
     name = request.args.get("name", "")
     cursor = conn.cursor()
-    # String concatenation — classic SQL injection
-    cursor.execute("SELECT * FROM users WHERE name = '" + name + "'")
+    # Parameterized query prevents SQL injection
+    cursor.execute("SELECT * FROM users WHERE name = ?", (name,))
     return jsonify(cursor.fetchall())
 
 
@@ -156,8 +156,10 @@ def register():
     password = body.get("password")
     # No length/complexity check whatsoever
     cursor = conn.cursor()
+    # Parameterized query prevents SQL injection
     cursor.execute(
-        f"INSERT INTO users (username, password) VALUES ('{username}', '{hash_password(password)}')"
+        "INSERT INTO users (username, password) VALUES (?, ?)",
+        (username, hash_password(password))
     )
     conn.commit()
     return jsonify({"status": "registered"})
